@@ -74,7 +74,7 @@
     <div class="emoji">🤷‍♂️</div>
     <h2 id="popupTitle">Weather update</h2>
     <p>IDK 🤷‍♂️ just go out and see by your self</p>
-    <button id="closeBtn" type="button">Okay, fair enough</button>
+    <button id="closeBtn" type="button">Okay, I’m dumb 🤦‍♂️</button>
   </div>
 </div>
 
@@ -90,47 +90,63 @@ const overlay = document.getElementById('overlay');
 const closeBtn = document.getElementById('closeBtn');
 
 const stages = [
-  [0, 'Connecting to weather satellites...'],
-  [22, 'Locating '],
-  [48, 'Checking clouds and vibes...'],
-  [73, 'Asking the atmosphere nicely...'],
-  [91, 'Almost got something...']
+  [0, 'Waking up the weather satellites...'],
+  [12, 'Scanning the atmosphere...'],
+  [25, 'Finding your location: '],
+  [39, 'Checking cloud density...'],
+  [53, 'Measuring wind direction...'],
+  [66, 'Consulting the sky experts...'],
+  [78, 'Downloading absolutely important weather data...'],
+  [89, 'Running final weather calculations...'],
+  [97, 'Preparing your highly accurate forecast...']
 ];
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   const location = place.value.trim();
   if (!location) return;
-  let progress = 0;
+
   let stageIndex = 0;
+  let progress = 0;
+  const totalDuration = 12500;
+  const startedAt = Date.now();
+
   button.disabled = true;
   button.textContent = 'Checking...';
   loading.classList.add('show');
   overlay.classList.remove('show');
   bar.style.width = '0%';
   percent.textContent = '0%';
+  statusText.textContent = stages[0][1];
 
   const timer = setInterval(() => {
-    progress = Math.min(100, progress + Math.floor(Math.random() * 9) + 5);
-    while (stageIndex < stages.length && progress >= stages[stageIndex][0]) {
-      let message = stages[stageIndex][1];
-      if (message === 'Locating ') message += location + '...';
-      statusText.textContent = message;
+    const elapsed = Date.now() - startedAt;
+    const ratio = Math.min(1, elapsed / totalDuration);
+    progress = Math.min(99, Math.floor((1 - Math.pow(1 - ratio, 2.2)) * 100));
+
+    while (stageIndex + 1 < stages.length && progress >= stages[stageIndex + 1][0]) {
       stageIndex++;
+      let message = stages[stageIndex][1];
+      if (message === 'Finding your location: ') message += location + '...';
+      statusText.textContent = message;
     }
+
     bar.style.width = progress + '%';
     percent.textContent = progress + '%';
-    if (progress >= 100) {
+
+    if (elapsed >= totalDuration) {
       clearInterval(timer);
-      statusText.textContent = 'Done. Probably.';
+      bar.style.width = '100%';
+      percent.textContent = '100%';
+      statusText.textContent = 'Forecast ready. Maybe.';
       setTimeout(() => {
         overlay.classList.add('show');
         button.disabled = false;
         button.textContent = 'Check Weather →';
         loading.classList.remove('show');
-      }, 350);
+      }, 900);
     }
-  }, 260);
+  }, 120);
 });
 
 function closePopup() {
