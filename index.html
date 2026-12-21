@@ -5,161 +5,126 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101b36">
 <title>CheckSky — Weather Update</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:#f7f9ff;
-    background:radial-gradient(circle at 15% 15%,#294d78 0,transparent 34%),
-               radial-gradient(circle at 90% 85%,#40306d 0,transparent 35%),#101b36;
-    display:grid;place-items:center;padding:22px}
-  .wrap{width:min(100%,470px);text-align:center}
-  .brand{font-size:14px;letter-spacing:3px;font-weight:800;color:#9fb8e8;margin-bottom:34px}
-  .icon{font-size:58px;margin-bottom:12px;filter:drop-shadow(0 8px 16px #0005)}
-  h1{font-size:clamp(30px,8vw,42px);margin:0 0 12px;letter-spacing:-1.5px}
-  .sub{color:#b9c7e2;line-height:1.6;margin:0 auto 28px;max-width:340px}
-  .panel{background:#ffffff12;border:1px solid #ffffff25;border-radius:22px;padding:22px;
-    box-shadow:0 20px 60px #0003;backdrop-filter:blur(12px)}
-  label{display:block;text-align:left;font-size:13px;color:#cbd7ef;margin:0 0 9px 3px}
-  input{width:100%;border:1px solid #ffffff30;background:#0c1730;color:white;border-radius:13px;
-    padding:16px;font-size:16px;outline:none}
-  input:focus{border-color:#91b7ff;box-shadow:0 0 0 3px #91b7ff22}
-  input::placeholder{color:#8191b1}
-  button{width:100%;margin-top:13px;padding:16px;border:0;border-radius:13px;
-    background:linear-gradient(100deg,#7bb5ff,#9b8cff);color:#101a32;font-size:16px;
-    font-weight:800;cursor:pointer;transition:transform .15s,filter .15s}
-  button:hover{filter:brightness(1.08);transform:translateY(-1px)}
-  button:disabled{opacity:.7;cursor:wait;transform:none}
-  .loading{display:none;margin-top:22px}
-  .loading.show{display:block}
-  .status{font-size:13px;color:#cbd7ef;margin-bottom:12px;min-height:18px}
-  .track{height:8px;background:#ffffff20;border-radius:20px;overflow:hidden}
-  .bar{height:100%;width:0;background:linear-gradient(90deg,#7bb5ff,#b6a4ff);border-radius:20px}
-  .percent{font-size:12px;color:#91a5ca;margin-top:8px}
-  .foot{font-size:12px;color:#8294b8;margin-top:22px}
-  .overlay{display:none;position:fixed;inset:0;background:#050b18c9;z-index:5;
-    place-items:center;padding:22px}
-  .overlay.show{display:grid}
-  .popup{width:min(100%,370px);background:#f8faff;color:#17213a;border-radius:22px;
-    padding:27px 23px;box-shadow:0 25px 80px #0008;animation:pop .22s ease-out}
-  @keyframes pop{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
-  .popup .emoji{font-size:42px}
-  .popup h2{font-size:22px;margin:13px 0 9px}
-  .popup p{color:#526078;line-height:1.5;margin:0 0 19px}
-  .popup button{margin:0;background:#182747;color:white}
-  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;color:#f7f9ff;background:radial-gradient(circle at 15% 15%,#294d78 0,transparent 34%),radial-gradient(circle at 90% 85%,#40306d 0,transparent 35%),#101b36;display:grid;place-items:center;padding:22px}
+.wrap{width:min(100%,520px);text-align:center}
+.brand{font-size:14px;letter-spacing:3px;font-weight:800;color:#9fb8e8;margin-bottom:28px}
+.icon{font-size:52px;margin-bottom:10px}
+h1{font-size:clamp(30px,8vw,42px);margin:0 0 12px;letter-spacing:-1.5px}
+.sub{color:#b9c7e2;line-height:1.6;margin:0 auto 24px;max-width:350px}
+.panel{background:#ffffff12;border:1px solid #ffffff25;border-radius:22px;padding:20px;box-shadow:0 20px 60px #0003;backdrop-filter:blur(12px)}
+label{display:block;text-align:left;font-size:13px;color:#cbd7ef;margin:0 0 9px 3px}
+input{width:100%;border:1px solid #ffffff30;background:#0c1730;color:white;border-radius:13px;padding:16px;font-size:16px;outline:none}
+input:focus{border-color:#91b7ff;box-shadow:0 0 0 3px #91b7ff22}
+input::placeholder{color:#8191b1}
+button{width:100%;margin-top:13px;padding:16px;border:0;border-radius:13px;background:linear-gradient(100deg,#7bb5ff,#9b8cff);color:#101a32;font-size:16px;font-weight:800;cursor:pointer}
+button:disabled{opacity:.65;cursor:wait}
+#mapWrap{display:none;margin-top:18px;text-align:left}
+#mapWrap.show{display:block}
+.maphead{font-size:12px;color:#cbd7ef;margin:0 0 9px;display:flex;justify-content:space-between;gap:8px}
+#map{height:310px;width:100%;border-radius:15px;overflow:hidden;background:#15233c;border:1px solid #ffffff2b}
+.status{font-size:13px;color:#cbd7ef;margin-top:11px;min-height:18px;text-align:center}
+.foot{font-size:12px;color:#8294b8;margin-top:20px;line-height:1.6}
+.overlay{display:none;position:fixed;inset:0;background:#050b18c9;z-index:1000;place-items:center;padding:22px}
+.overlay.show{display:grid}
+.popup{width:min(100%,370px);background:#f8faff;color:#17213a;border-radius:22px;padding:27px 23px;box-shadow:0 25px 80px #0008;animation:pop .22s ease-out;text-align:center}
+@keyframes pop{from{opacity:0;transform:scale(.9) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.popup .emoji{font-size:42px}.popup h2{font-size:25px;margin:13px 0 9px}.popup p{color:#526078;line-height:1.5;margin:0 0 19px}
+.popup button{margin:0;background:#182747;color:white}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="brand">☁ CHECKSKY</div>
-  <div class="icon">🌤️</div>
+  <div class="icon">🛰️</div>
   <h1>Weather, anywhere.</h1>
-  <p class="sub">Get a quick weather update for any place around the world.</p>
+  <p class="sub">Enter a location to begin a satellite scan.</p>
   <section class="panel">
     <form id="weatherForm">
       <label for="place">Enter a city or location</label>
       <input id="place" type="text" placeholder="e.g. Dhaka, Tokyo, London..." maxlength="70" required>
       <button id="checkBtn" type="submit">Check Weather →</button>
     </form>
-    <div class="loading" id="loading" aria-live="polite">
-      <div class="status" id="status">Connecting to weather satellites...</div>
-      <div class="track"><div class="bar" id="bar"></div></div>
-      <div class="percent" id="percent">0%</div>
+    <div id="mapWrap">
+      <div class="maphead"><span id="mapTitle">SATELLITE VIEW</span><span>LIVE ZOOM SIMULATION</span></div>
+      <div id="map" aria-label="Satellite map"></div>
+      <div class="status" id="status" aria-live="polite">Searching satellite imagery...</div>
     </div>
   </section>
-  <div class="foot">A little sky-checking never hurt anyone ☁️<br><span style="display:inline-block;margin-top:9px;letter-spacing:1.2px;color:#aab8d2;font-weight:700">Designed by MHS</span></div>
+  <div class="foot">Designed by MHS</div>
 </main>
-
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
   <div class="popup">
-    <div class="emoji">🤷‍♂️</div>
-    <h2 id="popupTitle">Weather update</h2>
-    <p>IDK 🤷‍♂️ just go out and see by your self</p>
-    <button id="closeBtn" type="button">Okay, I’m dumb 🤦‍♂️</button>
+    <div class="emoji">🤦‍♂️</div>
+    <h2 id="popupTitle">বলদ 🙂</h2>
+    <p>আবহাওয়া জানতে বাইরে গিয়ে দেখে আয়! 😂</p>
+    <button id="closeBtn" type="button">আচ্ছা ঠিক আছে 😶</button>
   </div>
 </div>
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const form = document.getElementById('weatherForm');
-const place = document.getElementById('place');
-const button = document.getElementById('checkBtn');
-const loading = document.getElementById('loading');
-const statusText = document.getElementById('status');
-const bar = document.getElementById('bar');
-const percent = document.getElementById('percent');
-const overlay = document.getElementById('overlay');
-const closeBtn = document.getElementById('closeBtn');
+const form=document.getElementById('weatherForm'), place=document.getElementById('place');
+const button=document.getElementById('checkBtn'), mapWrap=document.getElementById('mapWrap');
+const statusText=document.getElementById('status'), overlay=document.getElementById('overlay');
+const closeBtn=document.getElementById('closeBtn'), mapTitle=document.getElementById('mapTitle');
+let map, marker;
 
-const stages = [
-  [0, 'Waking up the weather satellites...'],
-  [12, 'Scanning the atmosphere...'],
-  [25, 'Finding your location: '],
-  [39, 'Checking cloud density...'],
-  [53, 'Measuring wind direction...'],
-  [66, 'Consulting the sky experts...'],
-  [78, 'Downloading absolutely important weather data...'],
-  [89, 'Running final weather calculations...'],
-  [97, 'Preparing your highly accurate forecast...']
-];
-
-form.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const location = place.value.trim();
-  if (!location) return;
-
-  let stageIndex = 0;
-  let progress = 0;
-  const totalDuration = 12500;
-  const startedAt = Date.now();
-
-  button.disabled = true;
-  button.textContent = 'Checking...';
-  loading.classList.add('show');
-  overlay.classList.remove('show');
-  bar.style.width = '0%';
-  percent.textContent = '0%';
-  statusText.textContent = stages[0][1];
-
-  const timer = setInterval(() => {
-    const elapsed = Date.now() - startedAt;
-    const ratio = Math.min(1, elapsed / totalDuration);
-    progress = Math.min(99, Math.floor((1 - Math.pow(1 - ratio, 2.2)) * 100));
-
-    while (stageIndex + 1 < stages.length && progress >= stages[stageIndex + 1][0]) {
-      stageIndex++;
-      let message = stages[stageIndex][1];
-      if (message === 'Finding your location: ') message += location + '...';
-      statusText.textContent = message;
-    }
-
-    bar.style.width = progress + '%';
-    percent.textContent = progress + '%';
-
-    if (elapsed >= totalDuration) {
-      clearInterval(timer);
-      bar.style.width = '100%';
-      percent.textContent = '100%';
-      statusText.textContent = 'Forecast ready. Maybe.';
-      setTimeout(() => {
-        overlay.classList.add('show');
-        button.disabled = false;
-        button.textContent = 'Check Weather →';
-        loading.classList.remove('show');
-      }, 900);
-    }
-  }, 120);
-});
-
-function closePopup() {
-  overlay.classList.remove('show');
-  place.focus();
+function initMap(lat,lon,label){
+  if(!map){
+    map=L.map('map',{zoomControl:false,scrollWheelZoom:false,attributionControl:true});
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
+      maxZoom:19, attribution:'Tiles © Esri'
+    }).addTo(map);
+  }
+  if(marker) marker.remove();
+  marker=L.marker([lat,lon]).addTo(map).bindPopup(label);
+  map.setView([lat,lon],3,{animate:false});
+  setTimeout(()=>map.invalidateSize(),150);
 }
-closeBtn.addEventListener('click', closePopup);
-overlay.addEventListener('click', (event) => {
-  if (event.target === overlay) closePopup();
+form.addEventListener('submit',async e=>{
+  e.preventDefault();
+  const location=place.value.trim(); if(!location)return;
+  button.disabled=true;button.textContent='Finding location...';
+  mapWrap.classList.add('show');mapTitle.textContent='SATELLITE VIEW · '+location.toUpperCase();
+  statusText.textContent='Searching for '+location+'...';
+  try{
+    const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+encodeURIComponent(location));
+    const results=await response.json();
+    if(!results.length)throw new Error('notfound');
+    const lat=Number(results[0].lat),lon=Number(results[0].lon);
+    initMap(lat,lon,location);
+    statusText.textContent='Acquiring satellite signal...';
+    const steps=[
+      [5,'Connecting to satellite...'],
+      [8,'Scanning the region...'],
+      [11,'Locking coordinates...'],
+      [14,'Zooming into '+location+'...']
+    ];
+    let i=0;
+    const start=Date.now(),duration=14500;
+    const timer=setInterval(()=>{
+      const elapsed=Date.now()-start,ratio=Math.min(1,elapsed/duration);
+      const zoom=3+(16*(1-Math.pow(1-ratio,1.8)));
+      map.setZoom(Math.min(19,zoom),{animate:false});
+      while(i<steps.length&&elapsed>=steps[i][0]*1000){statusText.textContent=steps[i][1];i++;}
+      if(elapsed>=duration){
+        clearInterval(timer);map.setZoom(17,{animate:true,duration:1.2});
+        statusText.textContent='Location found. Analysis complete.';
+        setTimeout(()=>{overlay.classList.add('show');button.disabled=false;button.textContent='Check Weather →';},1400);
+      }
+    },180);
+  }catch(err){
+    statusText.textContent=err.message==='notfound'?'Location not found. Try a nearby city or a more specific name.':'Could not load the map. Check your internet and try again.';
+    button.disabled=false;button.textContent='Try Again →';
+  }
 });
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closePopup();
-});
+function closePopup(){overlay.classList.remove('show');place.focus();}
+closeBtn.addEventListener('click',closePopup);
+overlay.addEventListener('click',e=>{if(e.target===overlay)closePopup();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup();});
 </script>
 </body>
 </html>
